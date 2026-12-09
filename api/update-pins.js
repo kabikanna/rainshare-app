@@ -24,27 +24,37 @@ export default async function handler(req, res) {
     'X-GitHub-Api-Version': '2022-11-28',
   }
 
-  // Fetch current file + SHA
+  // Fetch current file + SHA (or start fresh if file doesn't exist yet)
   const getRes = await fetch(apiUrl, { headers })
-  if (!getRes.ok) {
-    return res.status(502).json({ error: 'Failed to read pin-overrides.json from GitHub' })
+  let current = {}, sha = undefined
+
+  if (getRes.status === 404) {
+    // File doesn't exist yet — will create it
+    current = {}
+  } else if (!getRes.ok) {
+    const detail = await getRes.text()
+    return res.status(502).json({ error: 'Failed to read pin-overrides.json from GitHub', detail })
+  } else {
+    const fileData = await getRes.json()
+    sha = fileData.sha
+    try { current = JSON.parse(Buffer.from(fileData.content, 'base64').toString('utf8')) } catch { current = {} }
   }
-  const fileData = await getRes.json()
-  const current = JSON.parse(Buffer.from(fileData.content, 'base64').toString('utf8'))
 
   // Apply update
   current[id] = { lat: parseFloat(lat.toFixed(6)), lng: parseFloat(lng.toFixed(6)) }
   const updated = JSON.stringify(current, null, 2)
 
-  // Commit back
+  // Commit back (create or update)
+  const body = {
+    message: `fix(pins): move ${id} to ${lat.toFixed(5)},${lng.toFixed(5)}`,
+    content: Buffer.from(updated).toString('base64'),
+  }
+  if (sha) body.sha = sha
+
   const putRes = await fetch(apiUrl, {
     method: 'PUT',
     headers,
-    body: JSON.stringify({
-      message: `fix(pins): move ${id} to ${lat.toFixed(5)},${lng.toFixed(5)}`,
-      content: Buffer.from(updated).toString('base64'),
-      sha: fileData.sha,
-    }),
+    body: JSON.stringify(body),
   })
 
   if (!putRes.ok) {
