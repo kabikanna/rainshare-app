@@ -1,0 +1,65 @@
+@import 'leaflet/dist/leaflet.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { height: 100%; }
+
+/* ── Station marker (teardrop SVG pin) ── */
+.station-pin-drop {
+  cursor: pointer;
+  transition: transform 0.15s, filter 0.15s;
+  user-select: none;
+  display: block;
+}
+.station-pin-drop:hover { transform: scale(1.15) translateY(-2px); }
+.station-pin-drop.sel   { transform: scale(1.25) translateY(-3px); }
+.station-pin-drop.low   { animation: lowPulse 1.8s ease infinite; }
+@keyframes lowPulse {
+  0%,100% { filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+  50%      { filter: drop-shadow(0 0 8px rgba(217,119,6,0.75)) drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+}
+
+/* keep old circle class in case anything references it */
+.station-pin { display: none; }
+
+/* ── User location ── */
+.user-dot {
+  width: 16px; height: 16px;
+  background: #2563eb; border-radius: 50%;
+  border: 2.5px solid #fff;
+  box-shadow: 0 0 0 5px rgba(37,99,235,0.22), 0 2px 6px rgba(0,0,0,0.2);
+  animation: upulse 2s ease infinite;
+}
+@keyframes upulse {
+  0%,100% { box-shadow: 0 0 0 5px rgba(37,99,235,0.2), 0 2px 6px rgba(0,0,0,0.2); }
+  50%      { box-shadow: 0 0 0 11px rgba(37,99,235,0.08), 0 2px 6px rgba(0,0,0,0.2); }
+}
+
+/* ── Leaflet popup ── */
+.leaflet-popup-content-wrapper {
+  border-radius: 14px !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.14) !important;
+  padding: 0 !important; overflow: hidden; min-width: 240px;
+}
+.leaflet-popup-content { margin: 0 !important; }
+.leaflet-popup-tip-container { display: none; }
+
+/* ── Mobile bottom sheet ── */
+.bottom-sheet {
+  transform: translateY(100%);
+  transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.bottom-sheet.open { transform: translateY(0); }
+
+/* ── Scan line ── */
+@keyframes scanline { 0% { top: 6px; } 100% { top: calc(100% - 8px); } }
+.scan-line { animation: scanline 2.2s linear infinite; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+.dark ::-webkit-scrollbar-thumb { background: #334155; }
