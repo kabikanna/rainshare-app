@@ -18,9 +18,7 @@ export default function Login() {
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="text-center mb-8">
-          <img src="/kudago-icon.png" className="w-20 h-20 object-contain mb-4 mx-auto" alt="Kudago" />
-          <h1 className="font-display font-bold text-2xl text-slate-800 dark:text-slate-100">Kudago</h1>
-          <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">Shared umbrellas across VIT campus</p>
+          <img src="/kudago-logo.png" className="w-full max-w-xs object-contain mx-auto drop-shadow-sm" alt="Kudago" />
         </div>
 
         {/* Card */}
