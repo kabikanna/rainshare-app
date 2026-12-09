@@ -18,12 +18,8 @@ export default function Login() {
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-blue-600 shadow-lg shadow-blue-200 dark:shadow-blue-900/40 mb-4">
-            <svg width="30" height="30" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-              <path d="M23 12a11.05 11.05 0 0 0-22 0zm-5 7a3 3 0 0 1-6 0v-7"/>
-            </svg>
-          </div>
-          <h1 className="font-display font-bold text-2xl text-slate-800 dark:text-slate-100">RainShare</h1>
+          <img src="/kudago-icon.png" className="w-20 h-20 object-contain mb-4 mx-auto" alt="Kudago" />
+          <h1 className="font-display font-bold text-2xl text-slate-800 dark:text-slate-100">Kudago</h1>
           <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">Shared umbrellas across VIT campus</p>
         </div>
 

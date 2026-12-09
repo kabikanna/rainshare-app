@@ -6,6 +6,7 @@ import MapView from './pages/MapView'
 import Scan from './pages/Scan'
 import Borrows from './pages/Borrows'
 import Profile from './pages/Profile'
+import Info from './pages/Info'
 
 function Protected({ children }) {
   const { user } = useAuth()
@@ -22,6 +23,7 @@ function AppRoutes() {
         <Route path="scan" element={<Scan />} />
         <Route path="borrows" element={<Borrows />} />
         <Route path="profile" element={<Profile />} />
+        <Route path="info" element={<Info />} />
       </Route>
     </Routes>
   )

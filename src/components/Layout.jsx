@@ -19,6 +19,10 @@ const NAV = [
     to: '/profile', label: 'Profile',
     icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
   },
+  {
+    to: '/info', label: 'Info',
+    icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>,
+  },
 ]
 
 function NavItem({ item }) {
@@ -65,10 +69,8 @@ export default function Layout() {
       <aside className="hidden md:flex flex-col w-60 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 shrink-0">
         {/* Logo */}
         <div className="flex items-center gap-2.5 px-4 py-4 border-b border-slate-200 dark:border-slate-700">
-          <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center shrink-0">
-            <svg width="17" height="17" fill="none" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M23 12a11.05 11.05 0 0 0-22 0zm-5 7a3 3 0 0 1-6 0v-7"/></svg>
-          </div>
-          <span className="font-display font-bold text-slate-800 dark:text-slate-100">RainShare</span>
+          <img src="/kudago-icon.png" className="w-8 h-8 object-contain shrink-0" alt="Kudago" />
+          <span className="font-display font-bold text-slate-800 dark:text-slate-100">Kudago</span>
         </div>
 
         {/* Nav */}
@@ -107,10 +109,8 @@ export default function Layout() {
         {/* Mobile header */}
         <header className="md:hidden flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 shrink-0">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center">
-              <svg width="14" height="14" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M23 12a11.05 11.05 0 0 0-22 0zm-5 7a3 3 0 0 1-6 0v-7"/></svg>
-            </div>
-            <span className="font-display font-bold text-slate-800 dark:text-slate-100">RainShare</span>
+            <img src="/kudago-icon.png" className="w-7 h-7 object-contain" alt="Kudago" />
+            <span className="font-display font-bold text-slate-800 dark:text-slate-100">Kudago</span>
           </div>
           {active && (
             <span className="flex items-center gap-1.5 text-xs font-display font-semibold text-blue-600 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-400 px-2.5 py-1 rounded-full">
@@ -121,7 +121,7 @@ export default function Layout() {
         </header>
 
         {/* Page */}
-        <main className="flex-1 overflow-hidden">
+        <main className="flex-1 flex flex-col min-h-0">
           <Outlet />
         </main>
 

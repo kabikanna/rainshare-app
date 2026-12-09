@@ -179,7 +179,7 @@ export default function Scan() {
 
         {/* Manual entry */}
         <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
-          <p className="text-xs font-display font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wide mb-3">Enter station code manually</p>
+          <p className="text-xs font-display font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wide mb-3">Enter umbrella code manually</p>
           <form onSubmit={handleManual} className="flex gap-2">
             <input
               value={manualCode}
@@ -189,22 +189,6 @@ export default function Scan() {
             />
             <button type="submit" className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-display font-semibold text-sm transition-colors">Go</button>
           </form>
-        </div>
-
-        {/* Demo chips */}
-        <div>
-          <p className="text-xs font-display font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wide mb-2.5">Demo — tap to simulate a scan</p>
-          <div className="flex flex-wrap gap-2">
-            {STATIONS.slice(0, 6).map(s => (
-              <button
-                key={s.id}
-                onClick={() => handleCode(s.id)}
-                className="px-3 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-display font-semibold text-slate-600 dark:text-slate-300 hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-              >
-                {s.id}: {s.name.split(' ').slice(0, 2).join(' ')}
-              </button>
-            ))}
-          </div>
         </div>
 
         {toast && (
