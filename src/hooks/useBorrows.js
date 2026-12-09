@@ -59,8 +59,11 @@ export function useBorrows() {
     if (rs) rs.avail = Math.min(rs.cap, rs.avail + 1)
     const dur = Date.now() - data.active.startTime
     const hrs = dur / 3600000
-    // ₹5/hr after first free hour; ₹10/day overdue if not returned (max ₹500)
-    const fee = hrs <= 1 ? 0 : Math.round(Math.min(500, (hrs - 1) * 5))
+    const days = dur / 86400000
+    // 1st hour free → ₹5/hr → after 48h overdue: ₹10/day
+    const fee = hrs <= 1 ? 0
+      : hrs <= 48 ? Math.round((hrs - 1) * 5)
+      : Math.round(10 + Math.ceil(days) * 10)
     const item = {
       id: data.active.umbrellaId,
       borrowStation: data.active.stationName,

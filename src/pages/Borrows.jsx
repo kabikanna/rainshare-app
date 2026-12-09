@@ -10,11 +10,16 @@ function timerStr(start) {
 }
 function feeLabel(start) {
   const hrs = (Date.now() - start) / 3600000
+  const days = (Date.now() - start) / 86400000
   if (hrs < 1) {
     const minLeft = Math.ceil((1 - hrs) * 60)
     return `First hour free · ${minLeft}m remaining`
   }
-  return `Current fee: ₹${Math.round(Math.min(500, (hrs - 1) * 5))} (₹5/hr)`
+  if (hrs >= 48) {
+    return `⚠ Overdue! ₹${Math.round(10 + Math.ceil(days) * 10)} charged · ₹10/day`
+  }
+  const hrsLeft = Math.ceil(48 - hrs)
+  return `₹${Math.round((hrs - 1) * 5)} (₹5/hr) · return within ${hrsLeft}h to avoid overdue`
 }
 
 function ReturnModal({ onConfirm, onClose }) {
@@ -87,7 +92,11 @@ export default function Borrows() {
                  style={{ fontVariantNumeric: 'tabular-nums' }}>
                 {timerStr(active.startTime)}
               </p>
-              <p className="text-sm opacity-80 mb-4">{feeLabel(active.startTime)} · ₹10/day if overdue</p>
+              <p className="text-sm opacity-80 mb-3">{feeLabel(active.startTime)}</p>
+              <div className="flex gap-2 mb-3 flex-wrap text-xs">
+                <span className="bg-white/15 rounded-lg px-2 py-1 opacity-90">⏱ Return within 48h</span>
+                <span className="bg-white/15 rounded-lg px-2 py-1 opacity-90">💧 Dryer available at station</span>
+              </div>
               <div className="flex gap-2 flex-wrap mb-4">
                 {[
                   ['Umbrella', active.umbrellaId],

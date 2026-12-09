@@ -151,13 +151,17 @@ function StationCard({ station, onBorrow, dark = false }) {
           <div style={{ fontSize: 11, color: sub, marginTop: 3 }}>of {station.cap} · {station.hours}</div>
         </div>
       </div>
-      <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
-        {[['1st hr', 'Free'], ['After', '₹5/hr'], ['Overdue', '₹10/day']].map(([l, v]) => (
+      <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
+        {[['1st hr', 'Free'], ['After', '₹5/hr'], ['48h+', '₹10/day']].map(([l, v]) => (
           <div key={l} style={{ flex: 1, background: tile, borderRadius: 8, padding: '5px 4px', textAlign: 'center' }}>
             <div style={{ fontSize: 10, color: sub }}>{l}</div>
             <div style={{ fontSize: 12, fontWeight: 700, color: fg, fontFamily: 'Space Grotesk, sans-serif' }}>{v}</div>
           </div>
         ))}
+      </div>
+      <div style={{ display: 'flex', gap: 6, marginBottom: 10, fontSize: 11, color: sub, background: tile, borderRadius: 8, padding: '5px 8px', alignItems: 'center' }}>
+        <span>🌬</span>
+        <span>Built-in dryer at station for wet umbrellas · Return within 48h</span>
       </div>
       <div style={{ display: 'flex', gap: 8 }}>
         {station.avail > 0
