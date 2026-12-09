@@ -70,7 +70,7 @@ function MapClickDismiss({onDismiss}){useMapEvents({click:onDismiss});return nul
 function ZoomControls(){
   const map=useMap()
   return(
-    <div className="absolute bottom-6 right-3 z-[1000] flex flex-col gap-1.5">
+    <div className="absolute bottom-24 right-3 z-[1000] flex flex-col gap-1.5 lg:bottom-6">
       <button onClick={()=>map.zoomIn()} className="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-lg flex items-center justify-center font-bold text-slate-600 dark:text-slate-300 text-xl hover:bg-blue-50 dark:hover:bg-slate-700 transition-colors">+</button>
       <button onClick={()=>map.zoomOut()} className="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-lg flex items-center justify-center font-bold text-slate-600 dark:text-slate-300 text-xl hover:bg-blue-50 dark:hover:bg-slate-700 transition-colors">−</button>
     </div>
@@ -91,7 +91,7 @@ function GeolocateButton({onLocate}){
     },()=>setLoading(false),{timeout:8000})
   }
   return(
-    <button onClick={locate} title="My location" className="absolute bottom-24 right-3 z-[1000] w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-700 transition-colors">
+    <button onClick={locate} title="My location" className="absolute bottom-40 right-3 z-[1000] w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-700 transition-colors lg:bottom-24">
       {loading
         ?<svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
         :<svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
@@ -179,7 +179,7 @@ function StationCard({station,onBorrow,dark=false,compact=false}){
 // ── Legend chip ───────────────────────────────────────────────────────────────
 function Legend(){
   return(
-    <div className="absolute bottom-6 left-3 z-[1000] bg-white/90 dark:bg-slate-800/90 backdrop-blur border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 shadow-lg flex gap-3">
+    <div className="absolute bottom-6 left-3 z-[1000] bg-white/90 dark:bg-slate-800/90 backdrop-blur border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 shadow-lg hidden lg:flex gap-3">
       {[['#10b981','Available'],['#f59e0b','Low (≤2)'],['#ef4444','Not available']].map(([c,l])=>(
         <div key={l} className="flex items-center gap-1.5">
           <div style={{width:9,height:9,borderRadius:'50%',background:c}}/>
@@ -203,15 +203,41 @@ export default function MapView() {
   const [mapType,setMapType]=useState('road')
   const [showTraffic,setShowTraffic]=useState(false)
   const [editMode,setEditMode]=useState(false)
-  const [pinOverrides,setPinOverrides]=useState(()=>{
-    try{return JSON.parse(localStorage.getItem('kudago_pins')||'{}')}catch{return{}}
-  })
+  const [pinOverrides,setPinOverrides]=useState({})
+  const [syncStatus,setSyncStatus]=useState(null) // null | 'saving' | 'ok' | 'err'
+
+  // Load overrides from GitHub (authoritative for all users) with localStorage fallback
+  useEffect(()=>{
+    const raw='https://raw.githubusercontent.com/kabikanna/rainshare-app/main/public/pin-overrides.json'
+    fetch(raw+'?t='+Date.now())
+      .then(r=>r.json())
+      .then(data=>{
+        setPinOverrides(data)
+        try{localStorage.setItem('kudago_pins',JSON.stringify(data))}catch{}
+      })
+      .catch(()=>{
+        try{const s=localStorage.getItem('kudago_pins');if(s)setPinOverrides(JSON.parse(s))}catch{}
+      })
+  },[])
 
   const savePin=(id,lat,lng)=>{
-    const next={...pinOverrides,[id]:{lat,lng}}
+    // Instant local update
+    const next={...pinOverrides,[id]:{lat:parseFloat(lat.toFixed(6)),lng:parseFloat(lng.toFixed(6))}}
     setPinOverrides(next)
     try{localStorage.setItem('kudago_pins',JSON.stringify(next))}catch{}
-    showToast(`📍 ${id} saved`)
+    setSyncStatus('saving')
+    // Sync to GitHub so ALL users see the fix
+    fetch('/api/update-pins',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({id,lat,lng}),
+    })
+      .then(r=>r.json())
+      .then(d=>{
+        if(d.ok){setSyncStatus('ok');showToast('📍 Pin saved — everyone will see this fix')}
+        else{setSyncStatus('err');showToast('Saved locally. GitHub sync failed.',false)}
+      })
+      .catch(()=>{setSyncStatus('err');showToast('Saved locally. Check GITHUB_TOKEN env var.',false)})
   }
 
   const stationsWithOverrides=stations.map(s=>pinOverrides[s.id]?{...s,...pinOverrides[s.id]}:s)
@@ -336,40 +362,48 @@ export default function MapView() {
 
         {/* Edit mode banner */}
         {editMode&&(
-          <div className="absolute top-0 left-0 right-0 z-[1002] bg-amber-500 text-white text-xs font-display font-bold text-center py-2 shadow-lg">
-            ✏️ PIN EDIT MODE — Drag any pin to its correct location. Changes save automatically.
+          <div className="absolute top-0 left-0 right-0 z-[1002] bg-amber-500 text-white text-xs font-display font-bold text-center py-2 shadow-lg flex items-center justify-center gap-2">
+            ✏️ PIN EDIT MODE — Drag any pin to fix its location
+            {syncStatus==='saving'&&<span className="opacity-80">· saving…</span>}
+            {syncStatus==='ok'&&<span className="bg-white/25 px-2 py-0.5 rounded-full">✓ synced for everyone</span>}
+            {syncStatus==='err'&&<span className="bg-red-700/40 px-2 py-0.5 rounded-full">⚠ local only</span>}
           </div>
         )}
 
         {/* Map type + traffic controls */}
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-[1000] flex items-center gap-2">
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-[1000] flex flex-col items-center gap-1.5 lg:flex-row lg:gap-2">
+          {/* Layer switcher */}
           <div className="flex rounded-full bg-white/95 dark:bg-slate-800/95 backdrop-blur border border-slate-200/80 dark:border-slate-700/80 shadow-lg overflow-hidden">
-            {[['road','🗺 Road'],['terrain','🏔 Terrain'],['satellite','🛰 Satellite']].map(([type,label])=>(
+            {[['road','🗺','Road'],['terrain','🏔','Terrain'],['satellite','🛰','Sat']].map(([type,icon,label])=>(
               <button key={type} onClick={()=>setMapType(type)}
-                className={`px-3 py-2 text-xs font-display font-semibold transition-colors ${mapType===type?'bg-blue-600 text-white':'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'}`}>
-                {label}
+                className={`px-2.5 py-1.5 text-xs font-display font-semibold transition-colors flex items-center gap-1 ${mapType===type?'bg-blue-600 text-white':'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'}`}>
+                <span>{icon}</span>
+                <span>{label}</span>
               </button>
             ))}
           </div>
-          <button onClick={()=>setEditMode(e=>!e)}
-            className={`h-9 px-3 rounded-full backdrop-blur border shadow-lg text-xs font-display font-semibold transition-colors flex items-center gap-1.5 ${editMode?'bg-amber-500 border-amber-400 text-white':'bg-white/95 dark:bg-slate-800/95 border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'}`}>
-            ✏️ {editMode?'Done':'Edit Pins'}
-          </button>
-          <button onClick={()=>setShowTraffic(t=>!t)}
-            className={`h-9 px-3 rounded-full backdrop-blur border shadow-lg text-xs font-display font-semibold transition-colors flex items-center gap-1.5 ${showTraffic?'bg-red-500 border-red-400 text-white':'bg-white/95 dark:bg-slate-800/95 border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'}`}>
-            🚦 Traffic
-          </button>
+          {/* Edit + Traffic row */}
+          <div className="flex gap-1.5">
+            <button onClick={()=>setEditMode(e=>!e)}
+              className={`h-8 px-2.5 rounded-full backdrop-blur border shadow-lg text-xs font-display font-semibold transition-colors flex items-center gap-1 ${editMode?'bg-amber-500 border-amber-400 text-white':'bg-white/95 dark:bg-slate-800/95 border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'}`}>
+              ✏️ {editMode?'Done':'Edit Pins'}
+            </button>
+            <button onClick={()=>setShowTraffic(t=>!t)}
+              className={`h-8 px-2.5 rounded-full backdrop-blur border shadow-lg text-xs font-display font-semibold transition-colors flex items-center gap-1 ${showTraffic?'bg-red-500 border-red-400 text-white':'bg-white/95 dark:bg-slate-800/95 border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'}`}>
+              🚦 Traffic
+            </button>
+          </div>
         </div>
 
         {/* Toast */}
         {toast&&(
-          <div className={`absolute bottom-24 left-1/2 -translate-x-1/2 z-[1100] flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-white shadow-xl whitespace-nowrap ${toast.ok?'bg-emerald-500':'bg-red-500'}`}>
+          <div className={`absolute bottom-36 left-1/2 -translate-x-1/2 z-[1100] flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-white shadow-xl whitespace-nowrap ${toast.ok?'bg-emerald-500':'bg-red-500'}`}>
             {toast.ok?'✓':'✗'} {toast.msg}
           </div>
         )}
 
-        {/* Mobile bottom sheet */}
-        <div className={`bottom-sheet lg:hidden fixed bottom-0 left-0 right-0 z-[1050] bg-white dark:bg-slate-900 rounded-t-3xl shadow-2xl ${selected?'open':''}`}
+        {/* Mobile bottom sheet — z-[1050] covers the bottom nav when open */}
+        <div className={`bottom-sheet lg:hidden fixed bottom-0 left-0 right-0 z-[1050] bg-white dark:bg-slate-900 rounded-t-3xl shadow-2xl pb-16 ${selected?'open':''}`}
           onClick={e=>e.stopPropagation()}>
           {selected&&(
             <>
