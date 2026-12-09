@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useCallback } from 'react'
+import { logUserLogin, logActivity } from '../utils/activityLog'
 
 const AuthContext = createContext(null)
 
@@ -17,6 +18,8 @@ export function AuthProvider({ children }) {
     }
     setUser(profile)
     try { localStorage.setItem('rs_user', JSON.stringify(profile)) } catch {}
+    logUserLogin(profile)
+    logActivity(profile.uid, profile.name, 'login', { email: profile.email })
   }, [])
 
   const logout = useCallback(() => {

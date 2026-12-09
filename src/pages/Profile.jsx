@@ -2,12 +2,20 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { useBorrows } from '../hooks/useBorrows'
 import { useNavigate } from 'react-router-dom'
+import { getAllActivity, getAllUsers } from '../utils/activityLog'
 
 export default function Profile() {
   const { user, logout } = useAuth()
   const { history } = useBorrows()
   const navigate = useNavigate()
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
+  const [activityLog, setActivityLog] = useState([])
+  const [userLog, setUserLog] = useState([])
+
+  useEffect(() => {
+    setActivityLog(getAllActivity().slice(0, 10))
+    setUserLog(getAllUsers())
+  }, [])
 
   const toggleDark = () => {
     const next = !dark
@@ -113,6 +121,48 @@ export default function Profile() {
             </div>
           </div>
         </div>
+
+        {/* Activity log */}
+        {activityLog.length > 0 && (
+          <div>
+            <p className="text-xs font-display font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3">Recent Activity</p>
+            <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden divide-y divide-slate-100 dark:divide-slate-700">
+              {activityLog.map((a, i) => (
+                <div key={i} className="flex items-center gap-3 px-4 py-3">
+                  <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-sm shrink-0">
+                    {a.action === 'login' ? '🔐' : a.action === 'borrow' ? '☂' : '↩️'}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-slate-700 dark:text-slate-200 truncate">
+                      {a.action === 'login' ? `Logged in` : a.action === 'borrow' ? `Borrowed ${a.umbrellaId} at ${a.stationName}` : `Returned ${a.umbrellaId} — ${a.fee ? '₹'+a.fee : 'Free'}`}
+                    </p>
+                    <p className="text-xs text-slate-400 dark:text-slate-500">{a.date} · {a.name || 'You'}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Users who've logged in */}
+        {userLog.length > 1 && (
+          <div>
+            <p className="text-xs font-display font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3">Users on this device</p>
+            <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden divide-y divide-slate-100 dark:divide-slate-700">
+              {userLog.map((u, i) => (
+                <div key={i} className="flex items-center gap-3 px-4 py-3">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-teal-500 flex items-center justify-center text-white font-bold text-sm shrink-0">
+                    {u.name?.[0] || '?'}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-slate-700 dark:text-slate-200 truncate">{u.name}</p>
+                    <p className="text-xs text-slate-400 dark:text-slate-500 truncate">{u.email} · {u.loginCount} login{u.loginCount > 1 ? 's' : ''}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Sign out */}
         <button

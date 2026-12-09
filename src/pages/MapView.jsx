@@ -202,6 +202,19 @@ export default function MapView() {
   const [rainBanner,setRainBanner]=useState(true)
   const [mapType,setMapType]=useState('road')
   const [showTraffic,setShowTraffic]=useState(false)
+  const [editMode,setEditMode]=useState(false)
+  const [pinOverrides,setPinOverrides]=useState(()=>{
+    try{return JSON.parse(localStorage.getItem('kudago_pins')||'{}')}catch{return{}}
+  })
+
+  const savePin=(id,lat,lng)=>{
+    const next={...pinOverrides,[id]:{lat,lng}}
+    setPinOverrides(next)
+    try{localStorage.setItem('kudago_pins',JSON.stringify(next))}catch{}
+    showToast(`📍 ${id} saved`)
+  }
+
+  const stationsWithOverrides=stations.map(s=>pinOverrides[s.id]?{...s,...pinOverrides[s.id]}:s)
   const {borrow}=useBorrows()
   const [toast,setToast]=useState(null)
   const isDark=document.documentElement.classList.contains('dark')
@@ -218,7 +231,7 @@ export default function MapView() {
   const selectStation=(s)=>{setSelected(s);setFlyTarget([s.lat,s.lng])}
   const distTo=(s)=>userPos?haversine(userPos,[s.lat,s.lng]):null
 
-  const filtered=stations
+  const filtered=stationsWithOverrides
     .filter(s=>{
       if(filter==='avail')return s.avail>0
       if(filter==='full') return s.avail===0
@@ -254,7 +267,7 @@ export default function MapView() {
       {/* ── Map area ── */}
       <div className="relative flex-1 overflow-hidden">
 
-        <MapContainer center={[12.9698,79.1559]} zoom={14} className="w-full h-full z-0" zoomControl={false} attributionControl={true}>
+        <MapContainer center={[12.9450,79.1420]} zoom={13} className="w-full h-full z-0" zoomControl={false} attributionControl={true}>
           <TileLayer
             key={mapType}
             url={`https://mt{s}.google.com/vt/lyrs=${mapType==='road'?'m':mapType==='terrain'?'p':'y'}&x={x}&y={y}&z={z}`}
@@ -278,8 +291,12 @@ export default function MapView() {
 
           {filtered.map(s=>(
             <Marker key={s.id} position={[s.lat,s.lng]} icon={stationIcon(s,selected?.id===s.id)}
-              eventHandlers={{click:(e)=>{L.DomEvent.stopPropagation(e);selectStation(s)}}}>
-              {isDesktop&&(
+              draggable={editMode}
+              eventHandlers={{
+                click:(e)=>{if(!editMode){L.DomEvent.stopPropagation(e);selectStation(s)}},
+                dragend:(e)=>{const{lat,lng}=e.target.getLatLng();savePin(s.id,lat,lng)},
+              }}>
+              {isDesktop&&!editMode&&(
                 <Popup maxWidth={290}>
                   <StationCard station={s} onBorrow={handleBorrow} dark={isDark}/>
                 </Popup>
@@ -317,6 +334,13 @@ export default function MapView() {
           <span>☂</span> Nearest
         </button>
 
+        {/* Edit mode banner */}
+        {editMode&&(
+          <div className="absolute top-0 left-0 right-0 z-[1002] bg-amber-500 text-white text-xs font-display font-bold text-center py-2 shadow-lg">
+            ✏️ PIN EDIT MODE — Drag any pin to its correct location. Changes save automatically.
+          </div>
+        )}
+
         {/* Map type + traffic controls */}
         <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-[1000] flex items-center gap-2">
           <div className="flex rounded-full bg-white/95 dark:bg-slate-800/95 backdrop-blur border border-slate-200/80 dark:border-slate-700/80 shadow-lg overflow-hidden">
@@ -327,6 +351,10 @@ export default function MapView() {
               </button>
             ))}
           </div>
+          <button onClick={()=>setEditMode(e=>!e)}
+            className={`h-9 px-3 rounded-full backdrop-blur border shadow-lg text-xs font-display font-semibold transition-colors flex items-center gap-1.5 ${editMode?'bg-amber-500 border-amber-400 text-white':'bg-white/95 dark:bg-slate-800/95 border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'}`}>
+            ✏️ {editMode?'Done':'Edit Pins'}
+          </button>
           <button onClick={()=>setShowTraffic(t=>!t)}
             className={`h-9 px-3 rounded-full backdrop-blur border shadow-lg text-xs font-display font-semibold transition-colors flex items-center gap-1.5 ${showTraffic?'bg-red-500 border-red-400 text-white':'bg-white/95 dark:bg-slate-800/95 border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'}`}>
             🚦 Traffic

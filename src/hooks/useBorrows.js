@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { STATIONS } from '../data/stations'
+import { logActivity } from '../utils/activityLog'
 
 function fmt(ms) {
   const s = Math.floor(ms / 1000), m = Math.floor(s / 60), h = Math.floor(m / 60)
@@ -50,6 +51,7 @@ export function useBorrows() {
     }
     setData(next)
     if (user) persist(user.uid, next)
+    logActivity(user?.uid, user?.name, 'borrow', { stationId, stationName: st.name, umbrellaId: next.active.umbrellaId })
     return true
   }, [data, user])
 
@@ -75,6 +77,7 @@ export function useBorrows() {
     const next = { active: null, history: [item, ...(data.history || [])].slice(0, 20) }
     setData(next)
     if (user) persist(user.uid, next)
+    logActivity(user?.uid, user?.name, 'return', { umbrellaId: item.id, borrowStation: item.borrowStation, returnStation: item.returnStation, duration: item.duration, fee: item.fee })
   }, [data, user])
 
   return { active: data.active, history: data.history || [], borrow, returnUmbrella }
