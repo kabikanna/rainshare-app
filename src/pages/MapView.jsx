@@ -206,12 +206,13 @@ export default function MapView() {
   const [pinOverrides,setPinOverrides]=useState({})
   const [syncStatus,setSyncStatus]=useState(null) // null | 'saving' | 'ok' | 'err'
 
-  // Load overrides from GitHub (authoritative for all users) with localStorage fallback
+  // Load overrides from GitHub Contents API (no CDN cache) with localStorage fallback
   useEffect(()=>{
-    const raw='https://raw.githubusercontent.com/kabikanna/rainshare-app/main/public/pin-overrides.json'
-    fetch(raw+'?t='+Date.now())
+    const apiUrl='https://api.github.com/repos/kabikanna/rainshare-app/contents/public/pin-overrides.json'
+    fetch(apiUrl,{headers:{Accept:'application/vnd.github+json'}})
       .then(r=>r.json())
-      .then(data=>{
+      .then(file=>{
+        const data=JSON.parse(atob(file.content.replace(/\n/g,'')))
         setPinOverrides(data)
         try{localStorage.setItem('kudago_pins',JSON.stringify(data))}catch{}
       })
