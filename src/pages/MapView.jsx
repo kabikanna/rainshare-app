@@ -208,7 +208,7 @@ export default function MapView() {
 
   // Load overrides from GitHub Contents API (no CDN cache) with localStorage fallback
   useEffect(()=>{
-    const apiUrl='https://api.github.com/repos/kabikanna/rainshare-app/contents/public/pin-overrides.json'
+    const apiUrl='https://api.github.com/repos/kabikanna/rainshare-app/contents/public/pin-overrides.json?ref=master'
     fetch(apiUrl,{headers:{Accept:'application/vnd.github+json'}})
       .then(r=>r.json())
       .then(file=>{

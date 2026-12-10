@@ -48,6 +48,7 @@ export default async function handler(req, res) {
   const body = {
     message: `fix(pins): move ${id} to ${lat.toFixed(5)},${lng.toFixed(5)}`,
     content: Buffer.from(updated).toString('base64'),
+    branch: 'master',
   }
   if (sha) body.sha = sha
 
